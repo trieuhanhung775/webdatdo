@@ -294,14 +294,18 @@ def ai_chat_api(request):
 
     user_text = (payload.get("message") or "").strip()
     if not user_text:
-        return JsonResponse({"reply": "Bạn hãy nhập câu hỏi nhé!"})
+        return JsonResponse({"reply": "Bạn hãy nhập câu hỏi về thực đơn hoặc món ăn nhé!"})
 
+    # Lấy toàn bộ món trong database, sắp xếp theo giá tăng dần
     products = list(Product.objects.order_by("price"))
+    if not products:
+        return JsonResponse({"reply": "Hiện tại thực đơn của quán chưa có món nào."})
+
     menu_lines = [
         f"- {p.name}: {int(p.price):,}đ".replace(",", ".")
         for p in products
     ]
-    menu_text = "\n".join(menu_lines) if menu_lines else "Chưa có món trong thực đơn."
+    menu_text = "\n".join(menu_lines)
 
     cohere_key = os.environ.get("COHERE_API_KEY", "").strip()
     if cohere_key:
@@ -314,9 +318,9 @@ def ai_chat_api(request):
                 },
                 json={
                     "message": (
-                        "Bạn là nhân viên tư vấn của Quán 4F. Chỉ trả lời dựa trên thực đơn dưới đây, "
-                        "ngắn gọn, thân thiện bằng tiếng Việt.\n"
-                        f"Thực đơn:\n{menu_text}\n\n"
+                        "Bạn là nhân viên tư vấn của Quán 4F. Hãy trả lời thân thiện, ngắn gọn "
+                        "và chính xác dựa trên TOÀN BỘ thực đơn dưới đây (bao gồm đồ ăn, combo, nước uống).\n"
+                        f"Thực đơn quán:\n{menu_text}\n\n"
                         f"Khách hỏi: {user_text}"
                     )
                 },
@@ -329,23 +333,46 @@ def ai_chat_api(request):
         except Exception:
             pass
 
-    # Dự phòng trực tiếp từ database khi chưa cấu hình COHERE_API_KEY hoặc mạng gặp lỗi
     lower_q = user_text.lower()
-    if products and ("rẻ nhất" in lower_q or "giá thấp" in lower_q or "ít tiền" in lower_q):
+
+    # 1. Hỏi món / sản phẩm rẻ nhất hoặc giá thấp nhất
+    if any(k in lower_q for k in ["rẻ nhất", "giá thấp", "thấp nhất", "ít tiền"]):
         cheapest = products[0]
         price_str = f"{int(cheapest.price):,}đ".replace(",", ".")
         return JsonResponse({
-            "reply": f"Món rẻ nhất hiện tại của quán là **{cheapest.name}** với giá **{price_str}**."
+            "reply": f"Món rẻ nhất trong thực đơn hiện tại là **{cheapest.name}** với giá **{price_str}**."
         })
 
-    if products and ("menu" in lower_q or "thực đơn" in lower_q or "món" in lower_q):
-        top_items = ", ".join(
-            f"{p.name} ({int(p.price):,}đ)".replace(",", ".") for p in products[:5]
+    # 2. Hỏi món / sản phẩm đắt nhất hoặc giá cao nhất
+    if any(k in lower_q for k in ["đắt nhất", "mắc nhất", "giá cao", "cao nhất"]):
+        most_expensive = products[-1]
+        price_str = f"{int(most_expensive.price):,}đ".replace(",", ".")
+        return JsonResponse({
+            "reply": f"Món có giá cao nhất hiện tại là **{most_expensive.name}** với giá **{price_str}**."
+        })
+
+    # 3. Tìm món theo tên khách nhắc tới (vd: burger, combo, gà, phô mai...)
+    matched = [
+        p for p in products
+        if any(word in p.name.lower() for word in lower_q.split() if len(word) >= 2)
+    ]
+    if matched and not any(k in lower_q for k in ["menu", "thực đơn", "tất cả", "có những gì"]):
+        items_str = ", ".join(
+            f"{p.name} ({int(p.price):,}đ)".replace(",", ".") for p in matched[:6]
         )
         return JsonResponse({
-            "reply": f"Quán có các món như: {top_items}. Bạn muốn hỏi chi tiết món nào?"
+            "reply": f"Các món phù hợp với yêu cầu của bạn: {items_str}."
+        })
+
+    # 4. Hỏi thực đơn / tất cả món
+    if any(k in lower_q for k in ["menu", "thực đơn", "món", "có gì", "bán gì", "tất cả", "danh sách"]):
+        all_items_str = ", ".join(
+            f"{p.name} ({int(p.price):,}đ)".replace(",", ".") for p in products
+        )
+        return JsonResponse({
+            "reply": f"Thực đơn của quán gồm: {all_items_str}."
         })
 
     return JsonResponse({
-        "reply": "Xin lỗi, mình chưa hiểu ý bạn! Bạn có thể hỏi về thực đơn, món rẻ nhất hoặc giá món nhé."
+        "reply": "Xin lỗi, mình chưa hiểu ý bạn! Bạn có thể hỏi về thực đơn, món rẻ nhất, món đắt nhất hoặc tên món cụ thể nhé."
     })
