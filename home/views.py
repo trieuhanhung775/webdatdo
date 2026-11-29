@@ -340,7 +340,7 @@ def ai_chat_api(request):
         cheapest = products[0]
         price_str = f"{int(cheapest.price):,}đ".replace(",", ".")
         return JsonResponse({
-            "reply": f"Món rẻ nhất trong thực đơn hiện tại là **{cheapest.name}** với giá **{price_str}**."
+            "reply": f"Món rẻ nhất trong thực đơn hiện tại là {cheapest.name} với giá {price_str}."
         })
 
     # 2. Hỏi món / sản phẩm đắt nhất hoặc giá cao nhất
@@ -348,7 +348,7 @@ def ai_chat_api(request):
         most_expensive = products[-1]
         price_str = f"{int(most_expensive.price):,}đ".replace(",", ".")
         return JsonResponse({
-            "reply": f"Món có giá cao nhất hiện tại là **{most_expensive.name}** với giá **{price_str}**."
+            "reply": f"Món có giá cao nhất hiện tại là {most_expensive.name} với giá {price_str}."
         })
 
     # 3. Tìm món theo tên khách nhắc tới (vd: burger, combo, gà, phô mai...)
