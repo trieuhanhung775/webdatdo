@@ -10,7 +10,8 @@ from django.db.models import Sum, Count
 from django.db.models.functions import TruncDate
 from django.contrib import messages
 from .models import Product, Order, OrderItem, Review
-
+import json
+from django.views.decorators.http import require_POST
 
 # --- 1. TRANG CHỦ & CÁC TRANG XEM TỰ DO ---
 def index(request):
@@ -283,3 +284,68 @@ def user_login(request):
 def user_logout(request):
     logout(request)
     return redirect('login')
+
+@require_POST
+def ai_chat_api(request):
+    try:
+        payload = json.loads(request.body or "{}")
+    except json.JSONDecodeError:
+        payload = {}
+
+    user_text = (payload.get("message") or "").strip()
+    if not user_text:
+        return JsonResponse({"reply": "Bạn hãy nhập câu hỏi nhé!"})
+
+    products = list(Product.objects.order_by("price"))
+    menu_lines = [
+        f"- {p.name}: {int(p.price):,}đ".replace(",", ".")
+        for p in products
+    ]
+    menu_text = "\n".join(menu_lines) if menu_lines else "Chưa có món trong thực đơn."
+
+    cohere_key = os.environ.get("COHERE_API_KEY", "").strip()
+    if cohere_key:
+        try:
+            resp = requests.post(
+                "https://api.cohere.ai/v1/chat",
+                headers={
+                    "Authorization": f"Bearer {cohere_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "message": (
+                        "Bạn là nhân viên tư vấn của Quán 4F. Chỉ trả lời dựa trên thực đơn dưới đây, "
+                        "ngắn gọn, thân thiện bằng tiếng Việt.\n"
+                        f"Thực đơn:\n{menu_text}\n\n"
+                        f"Khách hỏi: {user_text}"
+                    )
+                },
+                timeout=15,
+            )
+            data = resp.json()
+            reply = (data.get("text") or "").strip()
+            if reply:
+                return JsonResponse({"reply": reply})
+        except Exception:
+            pass
+
+    # Dự phòng trực tiếp từ database khi chưa cấu hình COHERE_API_KEY hoặc mạng gặp lỗi
+    lower_q = user_text.lower()
+    if products and ("rẻ nhất" in lower_q or "giá thấp" in lower_q or "ít tiền" in lower_q):
+        cheapest = products[0]
+        price_str = f"{int(cheapest.price):,}đ".replace(",", ".")
+        return JsonResponse({
+            "reply": f"Món rẻ nhất hiện tại của quán là **{cheapest.name}** với giá **{price_str}**."
+        })
+
+    if products and ("menu" in lower_q or "thực đơn" in lower_q or "món" in lower_q):
+        top_items = ", ".join(
+            f"{p.name} ({int(p.price):,}đ)".replace(",", ".") for p in products[:5]
+        )
+        return JsonResponse({
+            "reply": f"Quán có các món như: {top_items}. Bạn muốn hỏi chi tiết món nào?"
+        })
+
+    return JsonResponse({
+        "reply": "Xin lỗi, mình chưa hiểu ý bạn! Bạn có thể hỏi về thực đơn, món rẻ nhất hoặc giá món nhé."
+    })

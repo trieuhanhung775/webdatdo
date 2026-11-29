@@ -1027,49 +1027,57 @@ body {
 </div>
 
 <script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
     async function chatVoiAI() {
         const input = document.getElementById('ai-msg-input');
         const body = document.getElementById('ai-msg-body');
         const userText = input.value.trim();
-        
-        // 1. DÁN KEY COHERE CỦA BẠN VÀO ĐÂY
-        const COHERE_KEY = ""; 
-
         if (!userText) return;
 
-        // Hiện tin nhắn khách
         body.innerHTML += `<div style="align-self: flex-end; background: #ee4d2d; color: white; padding: 10px 14px; border-radius: 18px 18px 5px 18px; font-size: 14px; margin-bottom: 10px; max-width: 80%;">${userText}</div>`;
         input.value = "";
         body.scrollTop = body.scrollHeight;
 
         const loadingId = "loading-" + Date.now();
         body.innerHTML += `<div id="${loadingId}" style="align-self: flex-start; background: #f0f0f0; padding: 10px 14px; border-radius: 18px; font-size: 14px;">4F AI đang trả lời...</div>`;
+        body.scrollTop = body.scrollHeight;
 
         try {
-            const response = await fetch("https://api.cohere.ai/v1/chat", {
+            const response = await fetch("{% url 'ai_chat_api' %}", {
                 method: "POST",
                 headers: {
-                    "Authorization": `Bearer ${COHERE_KEY}`,
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken")
                 },
-                body: JSON.stringify({
-                    message: "Bạn là nhân viên Quán 4F. Menu: Combo Độc Hành 79k, Burger Gà 45k. Trả lời cực ngắn gọn: " + userText,
-                })
+                body: JSON.stringify({ message: userText })
             });
 
             const data = await response.json();
-            
-            // Bốc đúng dữ liệu từ Cohere
-            const aiReply = data.text || "Xin lỗi, mình chưa hiểu ý bạn!";
-
+            const aiReply = data.reply || "Xin lỗi, mình chưa hiểu ý bạn!";
             document.getElementById(loadingId).innerHTML = `<b>4F AI:</b> ${aiReply}`;
         } catch (e) {
             document.getElementById(loadingId).innerText = "Lỗi kết nối server AI!";
         }
         body.scrollTop = body.scrollHeight;
     }
-    
-    document.getElementById('ai-msg-input').onkeypress = function(e){ if(e.keyCode==13) chatVoiAI(); };
+
+    document.getElementById('ai-msg-input').onkeypress = function(e) {
+        if (e.keyCode == 13) chatVoiAI();
+    };
 </script>
 
 <footer style="text-align:center; padding: 40px; color: #888; background: #fff; border-top: 1px solid #eee;">

@@ -25,10 +25,11 @@ path('index/', views.index, name='index'),
     
     # 4. Chức năng bổ sung
     path('gioi-thieu/', views.about_view, name='about'),
-    path('chat-ai/', views.chat_with_ai, name='chat_with_ai'),
+
     path('search/', views.search, name='search'),
     path('bao-cao-thong-ke/', views.dashboard_stats, name='admin_stats'),
     path('danh-gia/', views.review_list_view, name='review_list'),
+    path("api/ai-chat/", views.ai_chat_api, name="ai_chat_api"),
 ]
 
 # Cấu hình để hiển thị hình ảnh (Media)
