@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+{% load humanize %}
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt hàng thành công | 4F</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #28a745;
+            --text-dark: #333;
+            --bg-light: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background-color: var(--bg-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Đổi thành min-height để không bị cắt khi hiện QR */
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .success-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            margin: 20px; /* Thêm margin để mobile nhìn đẹp hơn */
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .order-info {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        /* Phần mã QR mới thêm */
+        .qr-section {
+            border: 2px dashed var(--primary-color);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            background: #fff;
+        }
+
+        .qr-section img {
+            width: 100%;
+            max-width: 200px;
+            border-radius: 10px;
+        }
+
+        .btn-home {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-home:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="success-card">
+        <div class="icon-box">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        
+        <h1>Đặt hàng thành công!</h1>
+        <p>Cảm ơn bạn, đơn hàng đã được <b>4F</b> tiếp nhận và đang xử lý.</p>
+
+        <div class="order-info">
+            <!-- Đổi order_id thành order.id để khớp với View -->
+            <div>Mã đơn hàng: <b>#{{ order.id|default:"4F20" }}</b></div>
+            <div>Tổng tiền: <b style="color: #d9534f; font-size: 1.1em;">₫{{ total|floatformat:0|intcomma }}</b></div>
+            <div style="font-size: 13px; color: #666; margin-top: 10px;">
+                <i class="fa-solid fa-phone"></i> Chúng tôi sẽ liên hệ với bạn qua số điện thoại để giao hàng.
+            </div>
+        </div>
+
+        <!-- LOGIC HIỂN THỊ QR CODE (Sẽ chỉ hiện khi is_transfer là True) -->
+        {% if is_transfer %}
+        <div class="qr-section">
+            <h4 style="margin-top: 0; color: #333;">Quét mã chuyển khoản</h4>
+            <img src="{{ qr_url }}" alt="Mã QR thanh toán">
+            <p style="font-size: 12px; color: #d9534f; margin-bottom: 0;">
+                Nội dung: <b>THANHTOAN_{{ order.id }}</b>
+            </p>
+        </div>
+        {% endif %}
+
+        <a href="/" class="btn-home">
+            <i class="fa-solid fa-arrow-left"></i> Tiếp tục mua món khác
+        </a>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Đăng nhập</title>
+    <link rel="stylesheet" href="{% static 'home/css/auth.css' %}">
+</head>
+<body>
+
+<div class="background-container">
+    <div class="login-box">
+        <h2>ĐĂNG NHẬP</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Tài khoản">
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="password" placeholder="Mật khẩu">
+            </div>
+
+            <div class="options">
+                <label><input type="checkbox"> Ghi nhớ</label>
+                <a href="#">Quên mật khẩu?</a>
+            </div>
+
+            <button class="btn-login">ĐĂNG NHẬP</button>
+        </form>
+
+        <div class="register">
+            <span>Chưa có tài khoản?</span>
+            <a href="{% url 'register' %}">
+                <button class="btn-register">Đăng ký</button>
+            </a>
+        </div>
+
+        {% if error %}
+            <p style="color:red">{{ error }}</p>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán chuyển khoản - YUKI TEA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #ff4d4d; /* Màu đỏ cam đặc trưng của web */
+            --bg-color: #fff5f5;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .payment-container { background: white; width: 90%; max-width: 450px; border-radius: 24px; box-shadow: 0 20px 40px rgba(255, 77, 77, 0.1); overflow: hidden; border: 1px solid #ffebeb; }
+        .header { background: var(--primary-color); color: white; padding: 25px; text-align: center; }
+        .header h2 { margin: 0; font-size: 20px; letter-spacing: 1px; }
+        .content { padding: 30px; text-align: center; }
+        .amount-box { background: #fffcfc; border: 2px dashed var(--primary-color); padding: 15px; border-radius: 15px; margin-bottom: 25px; }
+        .amount-label { color: #666; font-size: 14px; text-transform: uppercase; }
+        .amount-value { color: var(--primary-color); font-size: 32px; font-weight: 800; display: block; margin-top: 5px; }
+        .info-grid { text-align: left; background: #fdfdfd; padding: 20px; border-radius: 15px; margin-bottom: 25px; border: 1px solid #f0f0f0; }
+        .info-item { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 15px; }
+        .info-label { color: #888; }
+        .info-value { font-weight: 600; color: #333; }
+        .qr-section { position: relative; display: inline-block; padding: 15px; background: white; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .qr-section img { width: 220px; height: 220px; display: block; }
+        .btn-confirm { display: block; background: var(--primary-color); color: white; text-decoration: none; padding: 18px; border-radius: 15px; font-weight: bold; font-size: 16px; transition: all 0.3s; margin-top: 25px; box-shadow: 0 8px 20px rgba(255, 77, 77, 0.3); }
+        .btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(255, 77, 77, 0.4); background: #e63939; }
+        .footer-note { font-size: 13px; color: #999; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <div class="header">
+            <h2><i class="fa-solid fa-paper-plane"></i> CHUYỂN KHOẢN QR</h2>
+        </div>
+        <div class="content">
+            <div class="amount-box">
+                <span class="amount-label">Số tiền cần trả</span>
+                <!-- Hiện số tiền từ view truyền qua -->
+                <span class="amount-value">₫{{ total }}</span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Ngân hàng</span>
+                    <span class="info-value">BIDV</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Chủ tài khoản</span>
+                    <span class="info-value">TRIỆU HÀ NHUNG</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Số tài khoản</span>
+                    <span class="info-value">8860061957</span>
+                </div>
+                <div class="info-item" style="border-top: 1px solid #eee; padding-top: 10px; margin-top: 5px;">
+                    <span class="info-label">Nội dung</span>
+                    <span class="info-value" style="color: var(--primary-color);">QUAN 4F THANH TOAN</span>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                <!-- Sử dụng tham số total từ URL để hiển thị mã QR đúng số tiền -->
+                <img src="https://img.vietqr.io/image/bidv-8860061957-compact2.png?amount={{ total }}&addInfo=YUKI%20TEA%20THANH%20TOAN&accountName=TRIEU%20HA%20NHUNG" alt="QR Thanh Toan">
+            </div>
+
+            <p class="footer-note">Vui lòng quét mã QR để hoàn tất thanh toán.</p>
+
+          <!-- Sửa lại nút trong payment_qr.html -->
+<a href="{% url 'cart' %}" class="btn-confirm">
+    <i class="fa-solid fa-arrow-left"></i> TÔI ĐÃ CHUYỂN KHOẢN
+</a>
+        </div>
+    </div>
+</body>
+</html>

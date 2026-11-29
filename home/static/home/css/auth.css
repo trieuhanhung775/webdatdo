@@ -1,0 +1,174 @@
+/* Thiết lập chung */
+* 
+
+{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.background-container {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                      url("/static/home/img/bg.jpg");
+
+    background-size: cover;
+    background-position: center;
+}
+
+/* Hộp đăng nhập */
+.login-box {
+    background: rgba(0, 0, 0, 0.7); /* Màu tối trong suốt */
+    padding: 40px;
+    width: 400px;
+    text-align: center;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.login-box h2 {
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+    font-weight: 400;
+}
+
+/* Nhóm input */
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 40px 12px 10px;
+    background: transparent;
+    border: 1px solid #6b8e23; /* Màu xanh rêu */
+    color: white;
+    outline: none;
+}
+
+.input-group .icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+}
+
+/* Ghi nhớ & Quên mật khẩu */
+.options {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 30px;
+    align-items: center;
+}
+
+.options a {
+    color: white;
+    text-decoration: none;
+}
+
+/* Nút Đăng nhập */
+.btn-login {
+    width: 100%;
+    padding: 12px;
+    background: #556b2f; /* DarkOliveGreen */
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    background: #6b8e23;
+}
+
+/* Đăng ký mới */
+.register {
+    margin-top: 30px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-register {
+    background: transparent;
+    border: 1px solid white;
+    color: white;
+    padding: 5px 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-register:hover {
+    background: white;
+    color: black;
+}
+/* Nút giỏ hàng chính */
+.btn-cart-main {
+    background-color: #00b8d4; /* Xanh Cyan đậm hơn để làm bật số Đỏ */
+    color: white;
+    padding: 12px 28px;      /* Tăng nhẹ padding để nút cân đối */
+    border-radius: 50px;     /* Bo tròn hoàn hảo */
+    border: none;
+    font-weight: 700;        /* Chữ đậm hơn cho chuyên nghiệp */
+    position: relative;      /* Bắt buộc để con số "bám" vào nút này */
+    box-shadow: 0 6px 20px rgba(0, 184, 212, 0.3); /* Đổi màu bóng đổ theo màu nút */
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;           /* Căn giữa icon và chữ */
+    align-items: center;
+    gap: 10px;               /* Khoảng cách giữa icon xe đẩy và chữ */
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Hiệu ứng mượt hơn */
+}
+
+.btn-cart-main:hover {
+    background-color: #00838f; /* Đậm lại khi di chuột */
+    transform: translateY(-3px) scale(1.02); /* Nhảy nhẹ lên trên */
+    box-shadow: 0 8px 25px rgba(0, 184, 212, 0.4);
+}
+
+/* Con số nhô lên bên trên - Đã sửa để nhô cao và rõ hơn */
+.cart-badge-top {
+    position: absolute;
+    top: -15px;      /* Đẩy nhô cao lên hẳn (âm càng nhiều càng cao) */
+    right: -10px;    /* Đẩy lệch sang phải hẳn */
+    background-color: #ff0000; /* Màu đỏ rực rỡ */
+    color: white;
+    font-size: 13px; /* Tăng cỡ chữ số lên chút cho dễ đọc */
+    font-weight: 800;
+    
+    /* Thiết kế vòng tròn linh hoạt cho cả 1 chữ số và 2 chữ số */
+    min-width: 24px; 
+    height: 24px;
+    line-height: 20px; /* Căn giữa theo chiều dọc */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    border-radius: 50%; 
+    padding: 2px;    /* Tạo khoảng trống quanh con số */
+    border: 3px solid #ffffff; /* Viền trắng dày hơn để tách biệt hẳn với nút xanh */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3); /* Bóng đổ cho con số nhô lên hẳn */
+}
+
+/* Hiệu ứng nhảy số khi thêm món */
+.bump {
+    animation: bounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes bounce {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.6); } /* Phóng to hơn chút để gây chú ý */
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}

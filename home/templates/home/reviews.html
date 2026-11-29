@@ -1,0 +1,196 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đánh giá khách hàng | YUKI TEA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-color: #28a745; --star-color: #ffc107; }
+        body { font-family: 'Lexend', sans-serif; background-color: #f8f9fa; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        
+        /* --- Danh sách Review --- */
+        .review-item { 
+            background: white; padding: 20px; border-radius: 15px; 
+            margin-bottom: 20px; display: flex; gap: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+        }
+        .review-img { width: 100px; height: 100px; object-fit: cover; border-radius: 10px; }
+        .review-stars { color: var(--star-color); margin-bottom: 8px; }
+
+        /* --- Nút mở Form --- */
+        .btn-open-form {
+            background: var(--primary-color); color: white; border: none;
+            padding: 15px 30px; border-radius: 50px; font-weight: 600;
+            cursor: pointer; display: block; margin: 30px auto; transition: 0.3s;
+        }
+        .btn-open-form:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(40,167,69,0.3); }
+
+        /* --- Form đánh giá (Mặc định sẽ ẨN) --- */
+        #review-form-container {
+            display: none; /* ẨN FORM ĐI */
+            background: white; padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Sao đánh giá */
+        .rating-stars { display: flex; flex-direction: row-reverse; justify-content: center; gap: 10px; margin: 15px 0; }
+        .rating-stars input { display: none; }
+        .rating-stars label { font-size: 30px; color: #ddd; cursor: pointer; }
+        .rating-stars input:checked ~ label, .rating-stars label:hover, .rating-stars label:hover ~ label { color: var(--star-color); }
+        
+        input[type="text"], textarea { width: 100%; padding: 12px; border: 1px solid #eee; border-radius: 10px; margin-bottom: 10px; }
+        .file-upload { border: 2px dashed #ddd; padding: 15px; text-align: center; border-radius: 10px; cursor: pointer; margin-bottom: 15px; }
+        .btn-submit { background: var(--primary-color); color: white; border: none; width: 100%; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+<!-- Nút quay về trang chủ to, đẹp, màu đỏ -->
+<div class="back-home-container" style="margin-bottom: 30px;">
+    <a href="{% url 'index' %}" class="btn-red-back">
+        <i class="fa-solid fa-house-chimney"></i> QUAY VỀ TRANG CHỦ
+    </a>
+</div>
+
+<style>
+    .btn-red-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background-color: #d9534f; /* Màu đỏ đô sang trọng */
+        color: white !important;
+        padding: 15px 30px;
+        font-size: 18px;
+        font-weight: bold;
+        text-decoration: none;
+        border-radius: 50px; /* Bo tròn hai đầu */
+        box-shadow: 0 4px 15px rgba(217, 83, 79, 0.4);
+        transition: all 0.3s ease;
+        text-transform: uppercase; /* Chữ hoa cho mạnh mẽ */
+    }
+
+    .btn-red-back:hover {
+        background-color: #c9302c; /* Đỏ đậm hơn khi di chuột vào */
+        transform: scale(1.05); /* Phóng to nhẹ */
+        box-shadow: 0 6px 20px rgba(217, 83, 79, 0.6);
+        color: white;
+    }
+
+    .btn-red-back i {
+        font-size: 20px;
+    }
+</style>
+<div class="container">
+    <h2 style="text-align: center; color: #333;">Khách hàng nói gì về 4F FOOD</h2>
+
+    <!-- 1. HIỂN THỊ DANH SÁCH ĐÁNH GIÁ TRƯỚC -->
+   <div id="reviews-list">
+    {% for review in reviews %}
+    <div class="review-item shadow-sm" style="background: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; display: flex; gap: 20px;">
+        
+        <!-- 1. PHẦN ẢNH (Bên trái) -->
+        <div class="review-image-container">
+            {% if review.image %}
+                <img src="{{ review.image.url }}" alt="Ảnh món ăn" style="width: 150px; height: 150px; object-fit: cover; border-radius: 12px;">
+            {% else %}
+                <img src="https://via.placeholder.com/150" style="width: 150px; height: 150px; object-fit: cover; border-radius: 12px; opacity: 0.5;">
+            {% endif %}
+        </div>
+
+        <!-- 2. PHẦN NỘI DUNG (Bên phải) -->
+        <div class="review-content" style="flex: 1;">
+            <!-- Tên khách hàng -->
+            <h4 style="margin: 0 0 5px 0; color: #333;">{{ review.customer_name }}</h4>
+            
+            <!-- Số sao đánh giá -->
+            <div class="stars" style="color: #ffc107; margin-bottom: 10px;">
+                {% for i in "12345" %}
+                    {% if forloop.counter <= review.rating %}
+                        <i class="fa-solid fa-star"></i> <!-- Sao vàng -->
+                    {% else %}
+                        <i class="fa-regular fa-star"></i> <!-- Sao trống -->
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- Nội dung bình luận -->
+            <p style="color: #555; line-height: 1.6; margin-bottom: 10px;">
+                "{{ review.comment }}"
+            </p>
+
+            <!-- Ngày tháng -->
+            <small style="color: #999;">
+                <i class="fa-regular fa-calendar-check"></i> Đã đánh giá vào: {{ review.created_at|date:"d/m/Y" }}
+            </small>
+        </div>
+    </div>
+    {% empty %}
+    <p style="text-align: center; color: #999;">Quán chưa có đánh giá nào, hãy là người đầu tiên nhé!</p>
+    {% endfor %}
+</div>
+
+    <!-- 2. NÚT ĐỂ HIỆN FORM -->
+    <button class="btn-open-form shadow" id="btn-toggle" onclick="toggleForm()">
+        <i class="fa-solid fa-pen-to-square"></i> Viết đánh giá của bạn
+    </button>
+
+    <!-- 3. FORM ĐÁNH GIÁ (BỊ ẨN) -->
+    <div id="review-form-container">
+        <h3 style="text-align: center;">Gửi đánh giá của bạn</h3>
+        <form action="" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="rating-stars">
+                <input type="radio" name="stars" id="star5" value="5"><label for="star5">★</label>
+                <input type="radio" name="stars" id="star4" value="4"><label for="star4">★</label>
+                <input type="radio" name="stars" id="star3" value="3"><label for="star3">★</label>
+                <input type="radio" name="stars" id="star2" value="2"><label for="star2">★</label>
+                <input type="radio" name="stars" id="star1" value="1"><label for="star1">★</label>
+            </div>
+            <input type="text" name="customer_name" placeholder="Tên của bạn..." required>
+            <textarea name="comment" rows="3" placeholder="Cảm nhận của bạn về món ăn..." required></textarea>
+            
+            <div class="file-upload" onclick="document.getElementById('file_input').click()">
+                <i class="fa-solid fa-camera"></i>
+                <p id="file-name">Tải ảnh món ăn (nếu có)</p>
+                <input type="file" id="file_input" name="review_image" style="display: none;" onchange="showName(this)">
+            </div>
+            
+            <button type="submit" class="btn-submit">Gửi đánh giá ngay</button>
+            <button type="button" onclick="toggleForm()" style="background: none; border: none; color: #999; width: 100%; margin-top: 10px; cursor: pointer;">Hủy bỏ</button>
+        </form>
+    </div>
+</div>
+
+<!-- JAVASCRIPT ĐỂ ẨN HIỆN -->
+<script>
+    function toggleForm() {
+        const form = document.getElementById('review-form-container');
+        const btn = document.getElementById('btn-toggle');
+        
+        if (form.style.display === "none" || form.style.display === "") {
+            form.style.display = "block"; // Hiện form
+            btn.style.display = "none";   // Ẩn nút "Viết đánh giá" đi cho gọn
+            form.scrollIntoView({ behavior: 'smooth' }); // Tự động cuộn xuống chỗ form
+        } else {
+            form.style.display = "none";
+            btn.style.display = "block";
+        }
+    }
+
+    function showName(input) {
+        const label = document.getElementById('file-name');
+        if (input.files.length > 0) {
+            label.innerText = "Đã chọn: " + input.files[0].name;
+            label.style.color = "#28a745";
+        }
+    }
+</script>
+
+</body>
+</html>

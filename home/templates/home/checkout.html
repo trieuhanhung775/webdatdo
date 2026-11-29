@@ -1,0 +1,28 @@
+<!-- checkout.html -->
+<h2>Xác nhận đặt hàng</h2>
+<form method="POST">
+    {% csrf_token %}
+    <div style="margin-bottom: 10px;">
+        <label>Họ và tên:</label><br>
+        <input type="text" name="name" required style="width: 100%; padding: 8px;">
+    </div>
+    <div style="margin-bottom: 10px;">
+        <label>Số điện thoại:</label><br>
+        <input type="text" name="phone" required style="width: 100%; padding: 8px;">
+    </div>
+    <div style="margin-bottom: 10px;">
+        <label>Địa chỉ nhận món:</label><br>
+        <textarea name="address" required style="width: 100%; padding: 8px;"></textarea>
+    </div>
+
+    <h3>Đơn hàng của bạn:</h3>
+    <ul>
+        {% for item in request.session.cart.values %}
+            <li>{{ item.name }} x {{ item.quantity }} - {{ item.price }}đ</li>
+        {% endfor %}
+    </ul>
+
+    <button type="submit" style="background: #d32f2f; color: white; padding: 10px 20px; border: none; cursor: pointer;">
+        XÁC NHẬN ĐẶT MÓN
+    </button>
+</form>

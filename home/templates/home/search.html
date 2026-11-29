@@ -1,0 +1,185 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả tìm kiếm - Quán 4F</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        /* RESET & BASE */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; color: #333; }
+
+        /* HEADER */
+        .top-bar {
+            background-color: #ce1212;
+            padding: 10px 0;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-container {
+            max-width: 95%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-left { display: flex; gap: 20px; font-weight: 600; }
+        .logo-img { height: 50px; }
+        .top-right { display: flex; align-items: center; gap: 15px; }
+        
+        .search-inner-form {
+            display: flex;
+            background: white;
+            border-radius: 20px;
+            padding: 3px 12px;
+        }
+        .search-inner-form input { border: none; outline: none; padding: 5px; width: 140px; }
+        .search-inner-form button { border: none; background: none; color: #ce1212; cursor: pointer; }
+
+        .cart-box { color: white; text-decoration: none; font-size: 20px; position: relative; }
+        .cart-badge {
+            background: #ffda79; color: #ce1212; font-size: 11px; font-weight: bold;
+            border-radius: 50%; padding: 2px 6px; position: absolute; top: -8px; right: -10px;
+        }
+
+        /* NỘI DUNG CHÍNH */
+        .main-content { max-width: 1200px; margin: 30px auto; padding: 0 15px; }
+        
+        /* Cụm Tiêu đề & Nút quay về */
+        .results-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .results-header h2 { font-size: 26px; margin-bottom: 15px; }
+        .results-header span { color: #ce1212; }
+
+        .btn-return-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #ce1212;
+            color: white;
+            text-decoration: none;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(206, 18, 18, 0.2);
+        }
+        .btn-return-home:hover {
+            background-color: #333;
+            transform: scale(1.05);
+        }
+
+        /* GRID SẢN PHẨM */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .product-card img { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; }
+        .product-card h3 { font-size: 18px; margin-bottom: 10px; color: #444; }
+        .product-price { color: #ce1212; font-weight: bold; font-size: 19px; margin-bottom: 15px; }
+
+        .btn-add {
+            background: #ce1212; color: white; border: none;
+            padding: 12px; width: 100%; border-radius: 8px;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-bar">
+    <div class="header-container">
+        <div class="top-left">
+            <span><i class="fas fa-phone"></i> 0397012660</span>
+            <span><i class="fas fa-clock"></i> 9:00 - 22:30</span>
+        </div>
+
+        <div class="top-center">
+            <a href="{% url 'index' %}"><img src="{% static 'home/img/logo.png' %}" class="logo-img" alt="Logo"></a>
+        </div>
+
+        <div class="top-right">
+            <div style="text-align: right; margin-right: 10px; font-size: 14px;">
+                <b>Chào, {{ user.username }}</b>
+            </div>
+
+            <form action="{% url 'search' %}" method="GET" class="search-inner-form">
+                <input type="text" name="q" value="{{ query }}" placeholder="Tìm kiếm...">
+                <button type="submit"><i class="fas fa-search"></i></button>
+            </form>
+
+            <a href="{% url 'cart' %}" class="cart-box">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count" class="cart-badge">{{ cart_total|default:0 }}</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="main-content">
+    <div class="results-header">
+        <h2>KẾT QUẢ CHO: "<span>{{ query }}</span>"</h2>
+        
+        <a href="{% url 'index' %}" class="btn-return-home">
+            <i class="fas fa-chevron-left"></i> QUAY VỀ TRANG CHỦ
+        </a>
+    </div>
+
+    <div class="product-grid">
+        {% for p in products %}
+        <div class="product-card">
+            {% if p.image %}
+                <img src="{{ p.image.url }}" alt="{{ p.name }}">
+            {% endif %}
+            <h3>{{ p.name }}</h3>
+            <div class="product-price">{{ p.price|intcomma }}đ</div>
+            <button class="btn-add add-ajax" data-url="{% url 'add_to_cart' p.id %}">THÊM VÀO GIỎ</button>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+            <p style="margin-bottom: 20px;">Không tìm thấy món ăn bạn cần.</p>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+
+<script>
+    $(document).ready(function() {
+        $('.add-ajax').click(function() {
+            var btn = $(this);
+            $.ajax({
+                url: btn.data('url'),
+                success: function(res) {
+                    $('#cart-count').text(res.cart_total);
+                    btn.text('✓ ĐÃ THÊM').css('background', '#28a745');
+                    setTimeout(() => {
+                        btn.text('THÊM VÀO GIỎ').css('background', '#ce1212');
+                    }, 1000);
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

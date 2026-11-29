@@ -1,0 +1,1147 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quán 4F - Burger, Pizza & Cơm Chiên</title>
+    <link rel="stylesheet" href="{% static 'home/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+       .header-container {
+        display: flex !important;
+        /* Ép khối trái dạt hết sang trái, khối phải dạt hết sang phải */
+        justify-content: space-between !important; 
+        align-items: center;
+        
+        /* Thay vì khống chế 1200px, mình dùng 98% để nó sát lề màn hình nhất có thể */
+        width: 98% !important;
+        max-width: 100% !important; 
+        
+        margin: 0 auto;
+        padding: 10px 0; /* Độ dày của thanh bar */
+    }
+    /* Cụm bên trái: SĐT + Giờ (1 hàng) */
+    .top-bar-left {
+        display: flex;
+        gap: 30px;
+        align-items: center;
+        white-space: nowrap; /* Không cho xuống dòng */
+    }
+
+    /* Cụm bên phải: User + Search + Cart (1 hàng) */
+    .top-bar-right {
+        display: flex;
+        align-items: center;
+        gap: 25px; /* Khoảng cách giữa các khối dày ra */
+    }
+
+    /* FIX LỖI 1 DÒNG: Chào và Thoát nằm ngang */
+    .user-actions {
+        display: flex !important;
+        flex-direction: row !important; /* Buộc nằm ngang */
+        align-items: center;
+        gap: 10px; /* Khoảng cách giữa chữ chào và nút thoát */
+        white-space: nowrap; 
+    }
+
+    .user-actions span {
+        font-weight: bold;
+    }
+
+    .logout-btn {
+        color: #ffcccc;
+        text-decoration: none;
+        font-size: 13px;
+        border: 1px solid rgba(255,255,255,0.4);
+        padding: 2px 8px;
+        border-radius: 4px;
+    }
+
+    /* Ô tìm kiếm gọn gàng */
+    .search-form {
+        display: flex;
+        background: white;
+        border-radius: 20px;
+        padding: 3px 15px;
+        align-items: center;
+    }
+
+    .search-form input {
+        border: none;
+        outline: none;
+        width: 150px;
+        height: 25px;
+    }
+
+    /* Giỏ hàng */
+    .cart-icon {
+        color: white;
+        text-decoration: none;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+/* Thanh Top-bar màu đỏ chủ đạo */
+.top-bar { 
+    background: #d32f2f; 
+    color: white; 
+    padding: 12px 2%; /* Cân đối lại độ dày */
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    font-size: 16px; 
+}
+
+/* Cụm thông tin bên trái (SĐT, Giờ) */
+.top-bar-left {
+    display: flex;
+    gap: 30px;
+}
+
+.contact-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.contact-info i {
+    font-size: 18px;
+}
+
+/* Cụm chức năng bên phải (Login, Search, Cart) */
+.top-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 25px; /* Tăng khoảng cách giữa các cụm lớn */
+}
+
+/* SỬA LẠI ĐĂNG KÝ / ĐĂNG NHẬP CHO ĐẸP */
+.user-actions {
+    display: flex;
+    align-items: center;
+    white-space: nowrap; /* Ép chữ luôn nằm trên 1 hàng, không bao giờ nhảy dòng */
+}
+
+.user-actions a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600; /* Làm chữ đậm lên một chút cho rõ */
+    font-size: 15px;
+    transition: 0.3s;
+    opacity: 0.9;
+}
+
+.user-actions a:hover {
+    opacity: 1;
+    text-shadow: 0 0 5px rgba(255,255,255,0.3);
+}
+
+/* Dấu gạch đứng phân cách */
+.sep {
+    margin: 0 12px; /* Giãn cách dấu gạch đứng rộng ra cho thoáng */
+    opacity: 0.5;
+    font-weight: 300;
+}
+
+.search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* icon */
+.search-icon {
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* ô search ẩn ban đầu */
+.search-box-hidden {
+    position: absolute;
+    right: 35px;
+    display: flex;
+    background: white;
+    border-radius: 30px;
+    overflow: hidden;
+    width: 0;
+    opacity: 0;
+    transition: 0.3s ease;
+}
+
+/* khi mở */
+.search-box-hidden.active {
+    width: 220px;
+    opacity: 1;
+}
+
+/* input */
+.search-box-hidden input {
+    border: none;
+    outline: none;
+    padding: 8px 12px;
+    width: 100%;
+}
+
+/* nút */
+.search-box-hidden button {
+    border: none;
+    background: #ff6d00;
+    color: white;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+/* Ô GIỎ HÀNG TO VÀ SANG TRỌNG */
+.cart-btn-top {
+    background: rgba(255, 255, 255, 0.15); 
+    color: white !important;
+    text-decoration: none;
+    padding: 8px 18px; 
+    border-radius: 6px; 
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: 0.3s ease;
+}
+
+.cart-btn-top:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+/* Thanh đỏ bao ngoài cùng */
+.top-bar {
+    background-color: #ce1212;
+    padding: 12px 0;
+    width: 100%;
+}
+
+/* Container chính quyết định việc tách lề */
+.header-container {
+    max-width: 95%; /* Chiếm gần hết chiều ngang màn hình */
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between; /* TẠO KHOẢNG TRỐNG Ở GIỮA, ĐẨY 2 KHỐI VỀ 2 ĐẦU */
+    align-items: center;
+}
+
+/* Khối bên trái: Chữ to và dàn hàng ngang */
+.top-left {
+    display: flex;
+    gap: 40px; /* Khoảng cách rộng giữa SDT và Giờ */
+}
+
+.info-item {
+    color: white;
+    font-size: 18px; /* Chữ to rõ ràng */
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+/* Khối bên phải: Dàn hàng ngang các cụm */
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 30px; /* Khoảng cách giữa User, Search và Cart */
+}
+
+.user-block {
+    text-align: right;
+    line-height: 1.2;
+}
+
+.user-name {
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    display: block;
+}
+
+.logout-btn {
+    color: #ffda79;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+/* Ô tìm kiếm */
+.search-form {
+    display: flex;
+    background: white;
+    border-radius: 30px;
+    padding: 5px 20px;
+    align-items: center;
+}
+
+.search-form input {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 200px;
+    padding: 5px;
+}
+
+.search-form button {
+    border: none;
+    background: none;
+    color: #ce1212;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* Giỏ hàng to và nổi bật */
+.cart-icon {
+    color: white;
+    font-size: 28px;
+    text-decoration: none;
+    position: relative;
+    display: block;
+}
+
+#cart-count {
+    background: #ffda79;
+    color: #ce1212;
+    font-size: 14px;
+    font-weight: bold;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    position: absolute;
+    top: -10px;
+    right: -15px;
+}
+
+/* Đảm bảo Menu bên dưới vẫn căn giữa sạch sẽ */
+.nav-menu {
+    background: white;
+    border-bottom: 2px solid #d32f2f;
+    padding: 20px 0;
+    text-align: center;
+}
+
+.nav-links a {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin: 0 25px;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+/* Tổng thể thanh Menu */
+.nav-menu { 
+    background: white; 
+    border-top: 1px solid #eee; 
+    border-bottom: 2px solid #d32f2f; 
+    position: sticky; 
+    top: 0; 
+    z-index: 1000;
+    width: 100%;
+}
+
+.container-nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    justify-content: center; /* Giữ chữ menu ở giữa */
+    align-items: center;
+    padding: 15px 0;
+}
+
+/* Các chữ Menu */
+.nav-links a { 
+    text-decoration: none; 
+    color: #333; 
+    font-weight: bold; 
+    margin: 0 20px; 
+    text-transform: uppercase; 
+    font-size: 18px;
+    transition: 0.3s;
+}
+
+.nav-links a:hover { color: #d32f2f; }
+
+/* Trả lại Menu căn giữa chuẩn */
+.nav-menu { 
+    background: white; 
+    border-top: 1px solid #eee; 
+    border-bottom: 2px solid #d32f2f; 
+    position: sticky; 
+    top: 0; 
+    z-index: 1000;
+}
+
+.container-nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 15px 0;
+}
+
+.nav-links a { 
+    text-decoration: none; 
+    color: #333; 
+    font-weight: bold; 
+    margin: 0 20px; 
+    text-transform: uppercase; 
+    font-size: 18px;
+}
+/* Container để căn giữa */
+.logo-middle-container {
+    width: 100%;
+    text-align: center;
+    padding: 10px 0;
+    background: #fff;
+    display: block; /* Đảm bảo nó chiếm 1 hàng riêng */
+}
+
+/* ĐOẠN NÀY LÀ QUAN TRỌNG NHẤT ĐỂ BÉ ĐI */
+.main-logo-small {
+    height: 200px !important;  /* Dùng !important để ép nó phải nghe lời */
+    width: auto !important;   /* Giữ tỉ lệ để burger không bị méo */
+    max-width: 200px;         /* Giới hạn chiều rộng tối đa */
+    display: inline-block;
+    margin: 0 auto;
+}
+/* Đảm bảo thanh Category bên dưới không bị dính sát vào logo */
+.category {
+    margin-top: 10px;
+    padding-bottom: 20px;
+}
+
+        /* CATEGORY */
+        .category { text-align: center; padding: 25px; }
+        .category span { font-size: 22px; padding: 10px 25px; margin: 0 15px; border: 2px solid #ddd; border-radius: 30px; display: inline-block; cursor: pointer; transition: 0.3s; }
+        .category span:hover { background: #d32f2f; color: white; border-color: #d32f2f; }
+
+      <style>
+    /* Thanh bar nền đỏ bao phủ toàn chiều ngang màn hình */
+    .top-bar {
+        width: 100%;
+        background-color: #c00d0d; /* Màu đỏ chủ đạo của quán */
+        padding: 8px 0;
+        color: white;
+        font-size: 14px;
+    }
+
+    /* Container khống chế độ rộng nội dung và đẩy 2 bên */
+    .header-container {
+        display: flex !important;
+        justify-content: space-between !important; /* QUAN TRỌNG: Đẩy trái và phải ra xa */
+        align-items: center;
+        max-width: 1200px; /* Bạn có thể tăng lên 1400px nếu muốn rộng hơn */
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+
+    /* Cụm bên trái: SĐT và Giờ */
+    .top-left {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+</style>
+
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="header-container">
+        <div class="top-left">
+            <div class="info-item">
+                <i class="fas fa-phone"></i> <span>0397012660</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-clock"></i> <span>Thứ 2 - Chủ nhật: 9:00 - 22:30</span>
+            </div>
+        </div>
+
+        <div class="top-right">
+            <div class="user-block">
+                <span class="user-name">Chào, {{ user.username }}</span>
+                <a href="{% url 'logout' %}" class="logout-btn">Thoát</a>
+            </div>
+
+            <div class="search-block">
+                <form action="{% url 'search' %}" method="GET" class="search-form">
+                    <input type="text" name="q" placeholder="Tìm món ăn..." required>
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+
+            <div class="cart-block">
+                <a href="{% url 'cart' %}" class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count">{{ cart_total|default:0 }}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="nav-menu">
+    <div class="container-nav">
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'index' %}">TRANG CHỦ</a>
+                <a href="{% url 'index' %}#burger-section">THỰC ĐƠN</a>
+                <a href="{% url 'about' %}">GIỚI THIỆU</a>
+                <a class="nav-link" href="{% url 'review_list' %}">ĐÁNH GIÁ</a>
+                <a href="{% url 'admin_stats' %}">THỐNG KÊ</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<div class="logo-middle-container">
+    <a href="/">
+        {% load static %}
+        <img src="{% static 'home/img/logo.png' %}" alt="Logo" class="main-logo-small">
+    </a>
+</div>
+<div class="category">
+    <a href="#pizza-section" style="text-decoration: none; color: inherit;"><span>🍕 Pizza</span></a>
+    <a href="#burger-section" style="text-decoration: none; color: inherit;"><span>🍔 Burger</span></a>
+    <a href="#com-chien-section" style="text-decoration: none; color: inherit;"><span>🍚 Cơm Chiên</span></a>
+    <a href="#do-uong-section" style="text-decoration: none; color: inherit;"><span>🥤 Đồ uống</span></a>
+</div>
+
+
+{% load static %}
+{% load humanize %}
+
+<style>  
+/* --- 1. HỆ THỐNG LƯỚI & KHUNG TỔNG THỂ --- */
+body {
+    background-color: #fdfaf5;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* --- 2. BANNER CHÍNH (HERO BANNER) --- */
+.main-banner {
+    width: 92%;
+    max-width: 1400px;
+    margin: 20px auto 40px;
+    border-radius: 40px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.banner-content {
+    position: relative;
+    width: 100%;
+    height: 550px;
+}
+
+.banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.banner-text {
+    position: absolute;
+    top: 50%;
+    left: 8%;
+    transform: translateY(-50%);
+    color: white;
+    text-shadow: 2px 2px 15px rgba(0,0,0,0.6);
+    max-width: 500px;
+}
+
+.banner-text h1 {
+    font-size: 45px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.btn-order-now {
+    display: inline-block;
+    padding: 15px 40px;
+    background: #e65100;
+    color: white;
+    text-decoration: none;
+    border-radius: 35px;
+    font-weight: 600;
+    margin-top: 25px;
+    transition: 0.3s;
+}
+
+.btn-order-now:hover {
+    background: #ff6d00;
+    transform: scale(1.05);
+}
+
+/* ================== FIX PHẦN COMBO Ở ĐÂY ================== */
+
+/* --- PHẦN COMBO / PROMO --- */
+.promo-section {
+    width: 92%;
+    max-width: 1400px;
+    margin: 30px auto;
+}
+
+.promo-container {
+    display: flex;
+    gap: 20px;
+}
+
+.promo-item {
+    position: relative;
+    flex: 1;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    transition: 0.3s ease;
+}
+
+.promo-item:hover {
+    transform: translateY(-8px) scale(1.02);
+}
+
+.promo-item img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+}
+
+/* overlay + chữ (nếu bạn dùng thì bật) */
+.promo-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.3);
+}
+
+.promo-content {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    color: white;
+}
+
+.promo-content h3 {
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.promo-content p {
+    font-size: 13px;
+}
+
+/* ================== HẾT FIX ================== */
+
+/* --- 4. CẤU TRÚC DANH MỤC (PRODUCTS) --- */
+.products {
+    width: 92%;
+    max-width: 1400px;
+    margin: 40px auto !important;
+    padding: 40px 20px !important;
+    background: #ffffff;
+    border-radius: 35px !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.02);
+}
+
+.section-title {
+    text-align: center !important;
+    font-size: 32px !important;
+    font-weight: 600 !important;
+    margin-bottom: 45px !important;
+    color: #333;
+}
+
+/* --- 5. GRID --- */
+.product-list {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 25px !important;
+}
+
+/* --- CARD SẢN PHẨM (BẢN NÂNG CẤP) --- */
+.card {
+    background: #fff;
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: 0.35s ease;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 18px 35px rgba(0,0,0,0.12);
+}
+
+/* Ảnh sản phẩm */
+.product-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover; /* QUAN TRỌNG: đổi từ contain → cover */
+    display: block;
+}
+
+/* Body */
+.card-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+/* Tên món */
+.card-body h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 8px;
+    line-height: 1.4;
+    min-height: 48px;
+}
+
+/* Mô tả */
+.card-body p {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.5;
+    margin-bottom: 15px;
+    min-height: 55px;
+}
+
+/* Giá */
+.price {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e53935;
+    margin-bottom: 12px;
+}
+
+/* Nút */
+.btn-cart {
+    background: linear-gradient(135deg, #ff6d00, #e53935);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-cart:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(229,57,53,0.3);
+}
+
+/* --- 7. CSS NÂNG CẤP CHO SIÊU COMBO (CĂN GIỮ 3 CARD) --- */
+    
+    /* Khung ngoài của phần Combo */
+    .products-combo-container {
+        width: 92%;
+        max-width: 1400px;
+        margin: 60px auto !important;
+        padding: 50px 30px !important;
+        background: #fff8f0 !important; /* Nền cam nhạt */
+        border: 2px dashed #ff6d00 !important; /* Viền đứt nét */
+        border-radius: 40px !important;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+    }
+
+    /* Tiêu đề Combo */
+    .products-combo-container .section-title {
+        color: #d32f2f !important;
+        font-weight: 700 !important;
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    /* CĂN GIỮ 3 CARD: Chuyển sang Flexbox */
+    .products-combo-container .product-list {
+        display: flex !important;
+        justify-content: center !important; /* Căn giữa các card */
+        flex-wrap: wrap !important; /* Tự xuống hàng nếu màn hình nhỏ */
+        gap: 30px !important; /* Khoảng cách giữa các card */
+    }
+
+    /* Định dạng riêng cho Card Combo */
+    .card-combo {
+        width: 320px !important; /* Độ rộng cố định để 3 cái dàn hàng ngang đẹp nhất */
+        flex-shrink: 0;
+        border: 2px solid #ffe0b2 !important;
+        background: white !important;
+        position: relative !important; /* Để làm gốc cho Badge */
+        display: flex !important;
+        flex-direction: column !important;
+        border-radius: 25px !important;
+        overflow: hidden !important;
+        transition: all 0.4s ease !important;
+    }
+
+    .card-combo:hover {
+        transform: translateY(-8px) !important;
+        box-shadow: 0 15px 35px rgba(230, 81, 0, 0.2) !important;
+        border-color: #ff9800 !important;
+        animation: shake 0.5s !important; 
+    }
+
+    /* Badge "Giảm Shock" */
+    .combo-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #d32f2f;
+        color: white;
+        padding: 6px 15px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+        z-index: 10;
+    }
+
+    @keyframes shake {
+        0% { transform: translateY(-8px) rotate(0deg); }
+        25% { transform: translateY(-8px) rotate(-1deg); }
+        50% { transform: translateY(-8px) rotate(1deg); }
+        75% { transform: translateY(-8px) rotate(-1deg); }
+        100% { transform: translateY(-8px) rotate(0deg); }
+    }
+/* --- RESPONSIVE --- */
+@media (max-width: 1100px) {
+    .product-list { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+@media (max-width: 900px) {
+    .promo-container {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 650px) {
+    .product-list { grid-template-columns: 1fr !important; }
+}
+</style>
+
+<div class="main-banner">
+    <div class="banner-content">
+        <img src="{% static 'home/img/banner.jpg' %}" alt="Khuyến mãi Burger" class="banner-img">
+        <div class="banner-text">
+            <h2>BURGER NGON - GIÁ CỰC HỜI</h2>
+            <p>Giảm giá 30% cho đơn hàng đầu tiên</p>
+            <a href="#burger-section" class="btn-order-now">ĐẶT NGAY</a>
+        </div>
+    </div>
+</div>
+
+<div class="promo-section">
+    <div class="promo-container">
+        <div class="promo-item"><img src="{% static 'home/img/1.jpg' %}" alt="Giảm giá 1"></div>
+        <div class="promo-item"><img src="{% static 'home/img/2.jpg' %}" alt="Giảm giá 2"></div>
+        <div class="promo-item"><img src="{% static 'home/img/3.jpg' %}" alt="Giảm giá 3"></div>
+    </div>
+</div>
+<div id="combo-section" class="products-combo-container">
+    <h1 class="section-title">🔥 SIÊU COMBO ƯU ĐÃI 🔥</h1>
+    
+    <div class="product-list">
+        {% for p in products %}
+            {% if "Combo" in p.name %}
+            <div class="card card-combo">
+                
+                <span class="combo-badge">GIẢM SHOCK 🔥</span>
+
+                <div class="product-img-container">
+                    {% if p.image %}
+                        <img src="{{ p.image.url }}" class="product-img" alt="{{ p.name }}">
+                    {% else %}
+                        <div class="product-img" style="display: flex; align-items: center; justify-content: center; background: #eee; color: #999;">
+                
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    <h3>{{ p.name }}</h3>
+                    <p>{{ p.description|truncatechars:80 }}</p>
+                    
+                    <div class="price-container" style="margin-top: auto; margin-bottom: 15px;">
+                        <span style="text-decoration: line-through; color: #999; font-size: 14px; display: block;">
+                            {{ p.price|add:"30000"|intcomma }} VND
+                        </span>
+                        <div class="price" style="margin-top: 0; color: #d32f2f;">
+                            {{ p.price|intcomma }} VND
+                        </div>
+                    </div>
+                    
+                    <button class="btn-cart add-ajax" data-url="{% url 'add_to_cart' p.id %}">Đặt ngay</button>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+<div id="burger-section" class="products">
+    <h1 class="section-title">🍔 BURGER NỔI BẬT</h1>
+    <div class="product-list">
+        {% for p in products %}
+            {% if "Burger" in p.name %}
+            <div class="card">
+                {% if p.image %}<img src="{{ p.image.url }}" class="product-img">{% endif %}
+                <div class="card-body">
+                    <h3>{{ p.name }}</h3>
+                    <p>{{ p.description|truncatechars:80 }}</p>
+                    <div class="price">{{ p.price|intcomma }} VND</div>
+                    <button class="btn-cart add-ajax" data-url="{% url 'add_to_cart' p.id %}">Thêm vào giỏ</button>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+<div id="pizza-section" class="products" style="margin-top: 50px;">
+    <h1 class="section-title">🍕 PIZZA NÓNG HỔI</h1>
+    <div class="product-list">
+        {% for p in products %}
+            {% if "Pizza" in p.name %}
+            <div class="card">
+                {% if p.image %}
+                    <img src="{{ p.image.url }}" class="product-img">
+                {% else %}
+                    <div class="product-img" style="display: flex; align-items: center; justify-content: center; background: #f0f0f0; color: #ccc; height: 200px;">No Image</div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <h3>{{ p.name }}</h3>
+                    <p>{{ p.description|truncatechars:80 }}</p>
+                    <div class="price">{{ p.price|intcomma }} VND</div>
+                    <button class="btn-cart add-ajax" data-url="{% url 'add_to_cart' p.id %}">Thêm vào giỏ</button>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+<div id="rice-section" class="products" style="margin-top: 50px;">
+    <h1 class="section-title">🍚 CƠM CHIÊN ĐẶC SẮC</h1>
+    <div class="product-list">
+        {% for p in products %}
+            {% if "Cơm" in p.name %}
+            <div class="card">
+                {% if p.image %}
+                    <img src="{{ p.image.url }}" class="product-img">
+                {% else %}
+                    <div class="product-img" style="display: flex; align-items: center; justify-content: center; background: #f0f0f0; color: #ccc; height: 200px;">No Image</div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <h3>{{ p.name }}</h3>
+                    <p>{{ p.description|truncatechars:80 }}</p>
+                    <div class="price">{{ p.price|intcomma }} VND</div>
+                    <button class="btn-cart add-ajax" data-url="{% url 'add_to_cart' p.id %}">Thêm vào giỏ</button>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<div id="do-uong-section" class="products">
+    <h1 class="section-title">🥤 ĐỒ UỐNG GIẢI NHIỆT</h1>
+    <div class="product-list">
+        {% for p in products %}
+            {% with name_low=p.name|lower %}
+                {% if "nước" in name_low or "uống" in name_low or "coca" in name_low or "pepsi" in name_low or "sting" in name_low or "sữa" in name_low or "trà" in name_low %}
+                <div class="card">
+                    {% if p.image %}<img src="{{ p.image.url }}" class="product-img">{% endif %}
+                    <div class="card-body">
+                        <h3>{{ p.name }}</h3>
+                        <p>{{ p.description|truncatechars:80 }}</p>
+                        <div class="price">{{ p.price|intcomma }} VND</div>
+                        <button class="btn-cart add-ajax" data-url="{% url 'add_to_cart' p.id %}">Thêm vào giỏ</button>
+                    </div>
+                </div>
+                {% endif %}
+            {% endwith %}
+        {% endfor %}
+    </div>
+</div>
+
+<div id="chat-circle" style="position: fixed; bottom: 20px; right: 20px; background: #ee4d2d; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1000;">
+    <i class="fas fa-robot"></i>
+</div>
+<div id="ai-btn" onclick="toggleChat(true)" style="position: fixed; bottom: 20px; right: 20px; background: #ee4d2d; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+    <i class="fas fa-robot" style="font-size: 24px;"></i>
+</div>
+
+<div id="4f-chat-container">
+    <div id="ai-open-btn" onclick="document.getElementById('ai-chat-window').style.display='flex'; this.style.display='none'" 
+         style="position: fixed; bottom: 20px; right: 20px; background: #ee4d2d; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 9999; box-shadow: 0 4px 15px rgba(0,0,0,0.3); font-size: 24px;">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <div id="ai-chat-window" style="display: none; position: fixed; bottom: 90px; right: 20px; width: 340px; height: 460px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 9999; flex-direction: column; overflow: hidden; font-family: sans-serif;">
+        
+        <div style="background: #ee4d2d; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: bold;">
+            <span><i class="fas fa-robot"></i> 4F AI ASSISTANT</span>
+            <span onclick="document.getElementById('ai-chat-window').style.display='none'; document.getElementById('ai-open-btn').style.display='flex'" style="cursor: pointer; font-size: 24px;">&times;</span>
+        </div>
+        
+        <div id="ai-msg-body" style="flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #fdfdfd;">
+            <div style="align-self: flex-start; background: #f0f0f0; color: #333; padding: 10px 14px; border-radius: 18px 18px 18px 5px; font-size: 14px; max-width: 85%;">
+                Chào bạn! Quán 4F giúp gì được cho bạn? 🍔
+            </div>
+        </div>
+
+        <div style="padding: 12px; border-top: 1px solid #eee; display: flex; gap: 8px; background: white;">
+            <input type="text" id="ai-msg-input" placeholder="Hỏi món ăn, khuyến mãi..." style="flex: 1; border: 1px solid #f0f0f0; padding: 10px 15px; border-radius: 25px; outline: none; background: #f5f5f5; font-size: 14px;">
+            <button onclick="chatVoiGemini()" style="background: #ee4d2d; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function chatVoiAI() {
+        const input = document.getElementById('ai-msg-input');
+        const body = document.getElementById('ai-msg-body');
+        const userText = input.value.trim();
+        
+        // 1. DÁN KEY COHERE CỦA BẠN VÀO ĐÂY
+        const COHERE_KEY = ""; 
+
+        if (!userText) return;
+
+        // Hiện tin nhắn khách
+        body.innerHTML += `<div style="align-self: flex-end; background: #ee4d2d; color: white; padding: 10px 14px; border-radius: 18px 18px 5px 18px; font-size: 14px; margin-bottom: 10px; max-width: 80%;">${userText}</div>`;
+        input.value = "";
+        body.scrollTop = body.scrollHeight;
+
+        const loadingId = "loading-" + Date.now();
+        body.innerHTML += `<div id="${loadingId}" style="align-self: flex-start; background: #f0f0f0; padding: 10px 14px; border-radius: 18px; font-size: 14px;">4F AI đang trả lời...</div>`;
+
+        try {
+            const response = await fetch("https://api.cohere.ai/v1/chat", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${COHERE_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: "Bạn là nhân viên Quán 4F. Menu: Combo Độc Hành 79k, Burger Gà 45k. Trả lời cực ngắn gọn: " + userText,
+                })
+            });
+
+            const data = await response.json();
+            
+            // Bốc đúng dữ liệu từ Cohere
+            const aiReply = data.text || "Xin lỗi, mình chưa hiểu ý bạn!";
+
+            document.getElementById(loadingId).innerHTML = `<b>4F AI:</b> ${aiReply}`;
+        } catch (e) {
+            document.getElementById(loadingId).innerText = "Lỗi kết nối server AI!";
+        }
+        body.scrollTop = body.scrollHeight;
+    }
+    
+    document.getElementById('ai-msg-input').onkeypress = function(e){ if(e.keyCode==13) chatVoiAI(); };
+</script>
+
+<footer style="text-align:center; padding: 40px; color: #888; background: #fff; border-top: 1px solid #eee;">
+    &copy; 2024 Quán 4F - Chất lượng trong từng hương vị.
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // 1. AJAX THÊM GIỎ HÀNG
+    $('.add-ajax').click(function(e) {
+        e.preventDefault();
+        var $button = $(this);
+        var url = $button.data('url');
+
+        $.ajax({
+            url: url,
+            type: "GET",
+            success: function(response) {
+                if (response.status === 'success') {
+                    $('#cart-count').text(response.total_items).addClass('bump');
+                    var originalText = $button.text();
+                    $button.text('✅ Đã thêm').css('background-color', '#4caf50');
+                    setTimeout(function() {
+                        $button.text(originalText).css('background-color', '');
+                        $('#cart-count').removeClass('bump');
+                    }, 1000);
+                }
+            }
+        });
+    });
+
+
+    });
+
+</script>
+<script>
+function toggleSearch() {
+    const box = document.getElementById("searchBox");
+    box.classList.toggle("active");
+}
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Lắng nghe sự kiện click vào nút thêm giỏ hàng có class là 'add-ajax'
+        $('.add-ajax').click(function(e) {
+            e.preventDefault(); // Chặn việc load lại trang
+            var btn = $(this);
+            var url = btn.data('url'); // Lấy link xử lý từ data-url
+
+            $.ajax({
+                url: url,
+                success: function(res) {
+                    // Cập nhật số lượng mới vào badge giỏ hàng
+                    $('#cart-count').text(res.cart_total);
+                    
+                    // Hiệu ứng đổi chữ để người dùng biết đã thêm thành công
+                    btn.text('✓ ĐÃ THÊM').css('background', '#28a745');
+                    setTimeout(() => {
+                        btn.text('THÊM VÀO GIỎ').css('background', '#ce1212');
+                    }, 1000);
+                },
+                error: function() {
+                    alert("Có lỗi xảy ra, vui lòng thử lại!");
+                }
+            });
+        });
+    });
+</script>
+<script 
+src="https://cdn.jsdelivr.net/npm/sweetalert2@11">
+</script>
+</body>
+</html>
