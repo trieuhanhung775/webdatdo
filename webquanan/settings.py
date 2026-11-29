@@ -20,10 +20,15 @@ render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 if render_host:
     ALLOWED_HOSTS.append(render_host)
 
+pa_host = os.environ.get('PYTHONANYWHERE_SITE', 'nhung.pythonanywhere.com')
+if pa_host and pa_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(pa_host)
+
 CSRF_TRUSTED_ORIGINS = []
 if render_host:
     CSRF_TRUSTED_ORIGINS.append(f'https://{render_host}')
-
+if pa_host:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{pa_host}')
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
